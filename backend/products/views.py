@@ -51,7 +51,7 @@ def product_alt_view(request,pk=None, *args,**kwargs):
 
 			title = serializer.validated_data.get('title')
 			content = serializer.validated_data.get('content') or None
-			
+
 			if content is None:
     				content = title
 
@@ -59,3 +59,5 @@ def product_alt_view(request,pk=None, *args,**kwargs):
 			return Response(serializer.data)
 			
 		return Response({"invalid":"not good data"},status=400)
+
+		# wwwwwww
