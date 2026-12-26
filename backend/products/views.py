@@ -1,15 +1,19 @@
 from rest_framework import generics,mixins
-
+from api.mixins import StaffEditorPermissionMixin
 from .models import Product 
 from .serializers import ProductSerializer 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 
-class ProductListCreateAPIView(generics.ListCreateAPIView): 
+class ProductListCreateAPIView(
+    StaffEditorPermissionMixin,
+    generics.ListCreateAPIView,
+    ): 
+
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
-
+    
     def perform_create(self,serializer):
         print(serializer.validated_data)
         title = serializer.validated_data.get('title')
@@ -22,7 +26,10 @@ product_list_create_view = ProductListCreateAPIView.as_view()
 
 
 
-class ProductDetailAPIView(generics.RetrieveAPIView):
+class ProductDetailAPIView(
+    generics.RetrieveAPIView,
+    StaffEditorPermissionMixin
+    ):
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
 
@@ -30,7 +37,10 @@ product_detail_view = ProductDetailAPIView.as_view()
 
 
 
-class ProductUpdateAPIView(generics.UpdateAPIView):
+class ProductUpdateAPIView(
+    generics.UpdateAPIView,
+    StaffEditorPermissionMixin
+    ):
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
     lookup_field = 'pk'
@@ -44,7 +54,10 @@ product_update_view = ProductUpdateAPIView.as_view()
 
 
 
-class ProductDestroyAPIView(generics.DestroyAPIView):
+class ProductDestroyAPIView(
+    StaffEditorPermissionMixin,
+    generics.DestroyAPIView
+    ):
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
     lookup_field = 'pk'
