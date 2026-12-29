@@ -8,7 +8,7 @@ class ProductViewSet(viewsets.ModelViewSet):
 	lookup_field = 'pk' #default
 
 
-class ProductGenericViewSet(
+class ProductGenericViewSet( 
 	mixins.CreateModelMixin,
     mixins.ListModelMixin,
 	viewsets.GenericViewSet):
