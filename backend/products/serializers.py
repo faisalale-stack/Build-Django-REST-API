@@ -2,8 +2,23 @@ from rest_framework import serializers
 from .models import Product 
 from rest_framework.reverse import reverse 
 from . import validators  
+from api.serializers import UserPublicSerializer
+
+
+class ProductInlineSerializer(serializers.Serializer):
+	url = serializers.HyperlinkedIdentityField(
+		view_name="product-detail",
+		lookup_field="pk",
+		read_only=True
+	)
+	title = serializers.CharField(read_only=True)
+
+
 
 class ProductSerializer(serializers.ModelSerializer):
+	owner = UserPublicSerializer(source="user",read_only=True)
+	#related_products = ProductInlineSerializer(source="user.product_set.all",read_only=True,many=True)
+	my_user_data = serializers.SerializerMethodField(read_only=True)
 	edit_url = serializers.SerializerMethodField(read_only=True)
 	url = serializers.HyperlinkedIdentityField(
 		view_name="product-detail",
@@ -12,10 +27,11 @@ class ProductSerializer(serializers.ModelSerializer):
 	
 	title = serializers.EmailField(validators=[validators.validate_title_no_hello,validators.unique_product_title])
 	body = serializers.CharField(source='content')
-	
+
 	class Meta:
 		model = Product 
 		fields = [
+			'owner',
 			'edit_url',
 			'url',
 			'pk',
@@ -24,7 +40,14 @@ class ProductSerializer(serializers.ModelSerializer):
 			'content',
 			'price',
 			'sale_price',
+			'my_user_data',
+	
 		]
+
+	def get_my_user_data(self,obj):
+		return {
+			'username':obj.user.username
+		}
 
 	def validate_title(self,value):
 		request = self.context.get("request")
