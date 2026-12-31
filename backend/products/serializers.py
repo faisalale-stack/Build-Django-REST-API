@@ -37,11 +37,10 @@ class ProductSerializer(serializers.ModelSerializer):
 			'pk',
 			'title',
 			'body',
-			'content',
 			'price',
 			'sale_price',
 			'my_user_data',
-	
+			'public',
 		]
 
 	def get_my_user_data(self,obj):
