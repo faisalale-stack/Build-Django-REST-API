@@ -1,5 +1,5 @@
 from rest_framework import generics,mixins
-from api.mixins import StaffEditorPermissionMixin
+from api.mixins import StaffEditorPermissionMixin,UserQuerySetMixin
 from .models import Product 
 from .serializers import ProductSerializer 
 from rest_framework.decorators import api_view
@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 
 class ProductListCreateAPIView(
+    UserQuerySetMixin,
     StaffEditorPermissionMixin,
     generics.ListCreateAPIView,
     ): 
@@ -20,15 +21,25 @@ class ProductListCreateAPIView(
         content = serializer.validated_data.get('content') or None
         if content is None:
             content = title
-        serializer.save(content=content)
+            serializer.save(user=self.request.user, content=content)
+
+    def get_queryset(self, *args, **kwargs):
+        
+        qs = super().get_queryset(*args,**kwargs)
+        request = self.request
+        user = request.user
+        if not user.is_authenticated:
+            return Product.objects.none()
+        return qs.filter(user=request.user)
 
 product_list_create_view = ProductListCreateAPIView.as_view()
 
 
 
 class ProductDetailAPIView(
+    UserQuerySetMixin,
     generics.RetrieveAPIView,
-    StaffEditorPermissionMixin
+    StaffEditorPermissionMixin,
     ):
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
@@ -38,8 +49,9 @@ product_detail_view = ProductDetailAPIView.as_view()
 
 
 class ProductUpdateAPIView(
+    UserQuerySetMixin,
     generics.UpdateAPIView,
-    StaffEditorPermissionMixin
+    StaffEditorPermissionMixin,
     ):
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
@@ -55,8 +67,9 @@ product_update_view = ProductUpdateAPIView.as_view()
 
 
 class ProductDestroyAPIView(
+    UserQuerySetMixin,
     StaffEditorPermissionMixin,
-    generics.DestroyAPIView
+    generics.DestroyAPIView,
     ):
     queryset = Product.objects.all() 
     serializer_class = ProductSerializer
