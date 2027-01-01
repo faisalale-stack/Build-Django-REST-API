@@ -8,5 +8,5 @@ data = {
     "price": 23
 }
 #get_response = requests.post(endpoint, json=data,headers = headers) 
-get_response = requests.post(endpoint, json=data,headers = headers) 
+get_response = requests.post(endpoint, json=data) 
 print(get_response.json())
